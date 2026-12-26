@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiki · Giám sát thu thập</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/css/style.css">
+<header><nav><div class="brand"><span class="mark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"><path d="M2 13h5l3-9 4 16 3-10 2 3h3"/></svg></span>Tiki Monitor<small>Project_2</small></div><span id="watch" class="pill off">Đang kết nối</span></nav></header>
+<main>
+<div class="row intro"><div><h1>Tiến độ thu thập sản phẩm</h1><small id="stamp" aria-live="polite">Đang đọc dữ liệu…</small></div>
+<div class="tools"><select aria-label="Tự động cập nhật" id="interval"><option value="15">Mỗi 15 giây</option><option value="10">Mỗi 10 giây</option><option value="0">Thủ công</option></select>
+<button id="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11A9 9 0 1 0 19 18M21 4v7h-7"/></svg>Cập nhật</button></div></div>
+<div class="tools" id="controls">
+<button id="pause" disabled><span aria-hidden="true">Ⅱ</span>Tạm dừng cả hai</button>
+<button id="resume" disabled><span aria-hidden="true">▶</span>Chạy tiếp cả hai</button>
+<span id="feedback" role="status"></span><button id="configure" disabled>⚙ Cài đặt V1 &amp; V2</button></div>
+<dialog id="config" aria-labelledby="configTitle">
+<form id="settingsForm">
+<div class="row"><h2 id="configTitle">Cài đặt thu thập</h2><button id="cancel" type="button" aria-label="Đóng">✕</button></div>
+<p class="muted">Lưu cho lần khởi chạy tiếp theo. Để áp dụng cho cả hai, tạm dừng rồi chọn Chạy tiếp cả hai.</p>
+<div id="fields" class="grid"></div>
+<p class="muted">Giới hạn tính từ đầu danh sách CSV trước khi phân công theo ID, gồm cả ID đã xử lý. Để trống để dùng toàn bộ. Tổng trên dashboard vẫn tính toàn bộ dữ liệu.</p>
+<details><summary>Nguồn và thư mục cố định</summary>
+<p><code>--input</code>　datasources/products-*.csv theo thứ tự tên</p>
+<p><code>--output</code>　/mnt/tiki/Project_2/output/{v1,v2}</p>
+<p class="muted">Giữ nguyên để dùng đúng phân vùng và checkpoint.</p></details>
+<p id="notice" role="alert"></p>
+<div class="tools" id="actions"><button type="button" id="defaults">Mặc định</button><button id="save">Lưu cài đặt</button></div>
+</form></dialog>
+<div id="failure" class="bad" role="alert" hidden>Không đọc được dữ liệu mới. Số liệu hiển thị có thể đã cũ.</div>
+<div id="banner" class="warn" hidden></div>
+<div id="dashboard" hidden>
+<section><div class="row"><h2>Tiến độ tổng thể</h2><span id="count"></span></div>
+<div class="progress" id="bar"></div><div class="metrics" id="totals"></div></section>
+<div class="grid" id="jobs"></div>
+<div class="grid bottom">
+<section><h2>Phân loại lỗi</h2><small>Số ID đang có lỗi trong checkpoint</small><div id="types"></div><div class="note" id="explain"></div></section>
+<section><div class="row"><h2>Nhật ký lỗi gần đây</h2><select id="filter" aria-label="Lọc nguồn"><option value="">Tất cả API</option><option value="v1">API V1</option><option value="v2">API V2</option></select></div><small>Tối đa 30 lượt mỗi API, gồm cả lần thử lại</small>
+<div class="scroll"><table><thead><tr><th>Thời gian</th><th>API</th><th>ID sản phẩm</th><th>Chi tiết lỗi</th></tr></thead><tbody id="logs"></tbody></table></div></section>
+</div>
+<footer>Hoạt động từng ID hiển thị ngay kết quả xử lý, trước khi lưu vào SQLite. Tiến độ tính cả ID đã chốt lỗi 404 hoặc 500. Thanh file tính cả sản phẩm đang chờ lưu. Các số tổng thay đổi khi SQLite lưu lô mới, thường sau 100 kết quả. Tốc độ hiển thị là giới hạn gửi.</footer>
+</div></main>
+<script src="/static/js/dashboard.js"></script></html>
