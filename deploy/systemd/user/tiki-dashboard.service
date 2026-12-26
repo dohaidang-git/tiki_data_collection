@@ -1,0 +1,10 @@
+[Unit]
+Description=Project 2 local Tiki dashboard
+[Service]
+WorkingDirectory=%h/tiki_data_collection/dashboard
+ExecStart=/usr/bin/python3 -Bu server.py
+Restart=on-failure
+RestartSec=15
+NoNewPrivileges=yes
+[Install]
+WantedBy=default.target

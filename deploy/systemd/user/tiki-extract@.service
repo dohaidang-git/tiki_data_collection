@@ -1,0 +1,13 @@
+[Unit]
+Description=Project 2 Tiki %i
+ConditionPathIsMountPoint=/mnt/tiki
+ConditionPathExists=!%h/.local/state/project2-tiki/paused
+ConditionPathExists=!%h/.local/state/project2-tiki/%i.done
+
+[Service]
+WorkingDirectory=%h/tiki_data_collection
+ExecStart=%h/tiki_data_collection/.venv/bin/python -Bu process/tiki_control.py %i
+KillSignal=SIGINT
+TimeoutStopSec=120
+SuccessExitStatus=2
+UMask=0077

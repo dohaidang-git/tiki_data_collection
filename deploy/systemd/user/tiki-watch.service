@@ -1,0 +1,8 @@
+[Unit]
+Description=Check Project 2 workers and pending Discord alert
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/tiki_data_collection
+ExecStart=%h/tiki_data_collection/.venv/bin/python -Bu process/tiki_control.py tick
+UMask=0077
