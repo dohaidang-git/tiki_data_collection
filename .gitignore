@@ -1,0 +1,14 @@
+/output/
+__pycache__/
+.codegraph/
+/.venv/
+/datasources/*.csv
+.env
+.env.*
+!.env.example
+*.sqlite3*
+*.jsonl
+.pytest_cache/
+*.bundle
+*.pem
+*.key
