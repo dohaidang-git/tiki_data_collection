@@ -1,0 +1,12 @@
+{
+  "v1": {
+    "rate": 1,
+    "workers": 3,
+    "limit": null
+  },
+  "v2": {
+    "rate": 2,
+    "workers": 3,
+    "limit": null
+  }
+}
