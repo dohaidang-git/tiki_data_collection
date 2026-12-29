@@ -25,6 +25,7 @@ def busy():
 def status():
     return dict(busy=busy(),config=read('settings.json',dict(mode='threads',v1=2,v2=2,size=100)),
                 state=read('state.json',{}),benchmark=read('benchmark.json'),
+                distributed=read('distributed.json',{}).get('summary'),
                 pilot=read('pilot.json'),available=(BASE/'sample.json').exists(),
                 failed=job is not None and job.poll() not in (None,0))
 
@@ -38,7 +39,7 @@ def command(body,state):
         if busy():
             (BASE/'stop').touch()
         return
-    if action not in ('save','benchmark','pilot'):
+    if action not in ('save','benchmark','distributed','compare','pilot'):
         raise ValueError()
     if busy():
         raise BlockingIOError()

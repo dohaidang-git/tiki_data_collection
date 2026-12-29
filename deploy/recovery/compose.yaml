@@ -1,0 +1,32 @@
+name: project2-recovery-lab
+services:
+  broker:
+    image: redis:7-alpine
+    command: ["redis-server","--save","","--appendonly","no","--maxmemory","32mb","--maxmemory-policy","noeviction"]
+    user: redis
+    tmpfs: ["/data:uid=999,gid=999"]
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 1s
+      timeout: 2s
+      retries: 10
+    mem_limit: 96m
+    read_only: true
+    cap_drop: [ALL]
+  worker:
+    build: .
+    image: project2-recovery-worker:local
+    pull_policy: never
+    deploy:
+      replicas: 3
+    depends_on:
+      broker:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    stop_grace_period: 2s
+networks:
+  default:
+    internal: true

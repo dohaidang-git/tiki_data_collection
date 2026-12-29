@@ -92,12 +92,17 @@ def main():
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         try:
             tasks=sample(cfg)
-            if action=='benchmark':
+            if action in ('benchmark','compare'):
                 bench(cfg,tasks)
+            if action in ('distributed','compare') and not STOP.exists():
+                from tiki_pipeline.adapters.outbound.distributed import replay_cluster
+                result=replay_cluster(tasks,save,STOP)
+                if result:
+                    print(result,flush=True)
             elif action=='pilot':
                 from tiki_pipeline.adapters.outbound.recovery_live import pilot
                 pilot(BASE,cfg,tasks,save)
-            else:
+            elif action not in ('benchmark','compare','distributed'):
                 raise ValueError(action)
             save('state.json',dict(action='stopped' if STOP.exists() else 'finished'))
         except Exception as exc:
