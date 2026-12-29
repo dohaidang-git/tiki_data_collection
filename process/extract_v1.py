@@ -1,4 +1,4 @@
-"""Run the V1 partition, respecting the shared handoff list."""
+"""Run the V1 partition with persistent handoff and checkpoint resume."""
 from extract_split import run_split
 
 if __name__ == "__main__":
