@@ -273,6 +273,18 @@ class Handler(BaseHTTPRequestHandler):
                            "/static/css/recovery.css", "/static/js/recovery.js"):
             body = (ROOT / "dashboard" / self.path[1:]).read_bytes()
             mime = "text/css" if self.path.endswith(".css") else "text/javascript"
+        elif self.path in ("/report", "/report.css", "/report.js", "/snapshot.js", "/report.pdf"):
+            name, mime = {
+                "/report": ("template.html", "text/html"),
+                "/report.css": ("report.css", "text/css"),
+                "/report.js": ("report.js", "text/javascript"),
+                "/snapshot.js": ("snapshot.js", "text/javascript"),
+                "/report.pdf": ("report.pdf", "application/pdf"),
+            }[self.path]
+            try:
+                body = (ROOT / "reports" / name).read_bytes()
+            except FileNotFoundError:
+                return self.send_error(404)
         elif self.path == "/live":
             body = json.dumps({v: live_rows(v) for v in ("v1","v2")} |
                               {"files": {v: file_status(v) for v in ("v1","v2")}}).encode()
