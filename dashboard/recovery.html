@@ -1,0 +1,50 @@
+<!doctype html><html lang="vi"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiki · Recovery 404</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/css/recovery.css">
+<header><nav><a href="/">← Tiki Monitor</a></nav></header>
+<main>
+<small>PROJECT 02　/　HTTP 404</small>
+<h1>Kiểm tra lại sản phẩm</h1>
+<p>Mẫu cố định gồm 100 ID từng gặp 404. Kết quả lưu riêng, không sửa dữ liệu 600K.</p>
+<section>
+<div class="split"><h2>Cấu hình chạy thử</h2><strong>V1 · 1 req/s　 V2 · 1 req/s</strong></div>
+<form id="settings">
+<div class="fields">
+<label>Chế độ chạy thật<select id="mode"><option value="sequential">Sequential</option><option value="threads">Multithreading</option><option value="processes">Multiprocessing</option></select></label>
+<label>Worker V1<input type="number" min="1" max="4" required id="v1"></label>
+<label>Worker V2<input type="number" min="1" max="4" required id="v2"></label>
+<label>Số ID · tối đa 100<input type="number" min="1" max="100" required id="size"></label>
+</div>
+<p>Tuần tự dùng một worker chung. Hai chế độ song song dùng số worker đã chọn cho mỗi API. Thêm worker không tăng hạn mức.</p>
+<div class="actions"><button type="submit">Lưu cấu hình</button><button id="compare" type="button" class="primary">Benchmark 4 chế độ</button><button id="benchmark" type="button">3 chế độ cục bộ</button><button type="button" id="stop" disabled>Dừng</button></div>
+</form>
+<p role="status" id="feedback"></p>
+<div id="live" aria-live="polite"></div>
+</section>
+<section>
+<div class="split"><small>04 / DISTRIBUTED PROCESSING</small><button id="distributed" type="button">Chạy Docker + Redis</button></div>
+<h2>Ba worker phân tán</h2>
+<p>3 container worker dùng chung 1 Redis trên mạng nội bộ. Chế độ này chỉ mô phỏng mẫu đã chọn. Số worker V1/V2 ở trên áp dụng cho thread và process cục bộ.</p>
+<div id="nodes"></div><p id="cluster"></p>
+</section><section>
+<small>MÔ PHỎNG NGOẠI TUYẾN</small><h2>So sánh hiệu năng</h2>
+<p id="caption"></p>
+<div id="bars"></div>
+<div class="scroll"><table><thead><tr><th>Chế độ</th><th>ID</th><th>Thời gian</th><th>ID/s</th><th>P95</th><th>CPU</th><th>RSS</th><th>Tăng tốc</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>Cùng mẫu và độ trễ mô phỏng từ log 404. P95 loại thời gian chờ cấp lượt. CPU tính bằng giây xử lý, RSS cục bộ cộng tiến trình cha và con. Docker tính ba worker, tiến trình điều phối trong container và Redis, không tính Docker daemon. Thời gian Docker trong bảng không gồm khởi động cụm. Không đo tỷ lệ khôi phục thật.</p>
+</section>
+<section>
+<div id="latency-test">
+<small>DOCKER LAB　/　MÔ PHỎNG NGOẠI TUYẾN</small>
+<h2>Ảnh hưởng của độ trễ đến số worker</h2>
+<p>Ba container độc lập cùng phát lại 100 mẫu. Mỗi container thử lần lượt 1, 2 và 3 worker, với hai hàng đợi giả lập giới hạn 1 lượt/giây mỗi hàng. Không kết nối VPN hoặc gọi API.</p>
+<div id="latencyData">Chưa có kết quả thử nghiệm.</div>
+<p>Gợi ý chọn số worker ít nhất có thời gian không quá 2% so với lượt nhanh nhất của cùng node. Mỗi cấu hình đo một lần. Không cộng tốc độ của các node để suy ra tốc độ của cụm Redis.</p>
+</div></section><section>
+<small>GỌI API THẬT</small><h2>Chạy mẫu phục hồi</h2>
+<p>Chỉ chạy khi V1 và V2 chính đã tạm dừng. ID đã xử lý trong mẫu được bỏ qua khi chạy tiếp. Nếu gặp 403, cả hai hàng đợi dừng.</p>
+<div id="pilotInfo"></div>
+<button id="pilot" disabled>Chạy mẫu thật…</button>
+</section>
+</main><script src="/static/js/recovery.js"></script></html>
