@@ -6,6 +6,32 @@ A Linux data engineering project that turns ordered product IDs into batches of 
 
 **The engineering problem** is keeping ownership stable when one worker finishes early. In one run with 600,000 distinct IDs, 540,769 had a product or a terminal error. Of the 59,231 remaining IDs, V1 took 29,615 and V2 kept 29,616. A saved handoff list preserved that split across restarts. These are historical queue counts, not a product success rate.
 
+## Collection results
+
+[Read the six-page report](reports/report.pdf) · [Explore the report source](reports/) · [Recovery lab](docs/recovery-404.md)
+
+| Final outcome | Distinct IDs |
+| --- | ---: |
+| Products saved | 334,956 |
+| HTTP 404 | 265,043 |
+| HTTP 500 | 1 |
+| Total processed | 600,000 |
+
+The two partitions exported 336 JSON files. Each saved record matched its SQLite payload. Open **reports/index.html** locally to explore the aggregate snapshot without starting services. The 230 h 56 min interval measures the span between file timestamps. The full run start time is unknown. The last session processed 46,652 IDs at a combined 1.81 IDs/s.
+
+## Execution experiments
+
+The 600K run used two local Python processes. The final session used up to three threads and a shared start rate of one request per second per API. The [Docker and Redis experiment](docs/distributed.md) replays delays on one host and is separate from collection.
+
+| 100-ID replay | Time | IDs/s |
+| --- | ---: | ---: |
+| Sequential | 53.863 s | 1.857 |
+| Threads | 53.197 s | 1.880 |
+| Processes | 53.314 s | 1.876 |
+| Three Docker workers and Redis | 53.230 s | 1.879 |
+
+One replay per strategy, using the same sample and per-API limits. Docker startup added 3.221 s. With 54 tasks in the longer queue, the rate limit alone forces at least 53 seconds between the first and last starts. The small timing differences do not establish a general speed advantage. No live recovery rate was measured.
+
 ## Try the pipeline offline
 
 Run from the repository root on Linux. The original environment used Python 3.14. The worker test uses temporary files, four synthetic IDs and mocked HTTP and Discord clients.
@@ -74,7 +100,10 @@ The limit applies before partitioning. The example stores both checkpoints and e
 
 | Directory | Responsibility |
 | --- | --- |
-| [process](process/) | Extraction, normalization, partitioning, retry logic and control |
+| [tiki_pipeline](tiki_pipeline/) | Domain rules, application services, ports, adapters and dependency wiring |
+| [process](process/) | Compatible command-line and systemd entry points |
+| [deploy/recovery](deploy/recovery/) | Isolated Docker and Redis experiments |
+| [reports](reports/) | Aggregate snapshots, browser report and PDF |
 | [dashboard](dashboard/) | Local HTTP API and browser UI |
 | [deploy/systemd/user](deploy/systemd/user/) | User services and watchdog timer |
 | [scripts](scripts/) | Installation, backups, health and integrity checks |
@@ -82,6 +111,18 @@ The limit applies before partitioning. The example stores both checkpoints and e
 | [config](config/) | Example worker configuration |
 
 See [managed deployment](docs/operations.md) for the local dashboard, prerequisites and backup procedure. [Troubleshooting](docs/troubleshooting.md) covers common failures.
+
+## Verification
+
+Install the dependencies above, Docker Compose and the browser test packages. From the repository root run the following commands.
+
+```bash
+python -m pip install -r tests/requirements.txt
+python -m playwright install chromium
+bash scripts/check_offline.sh
+```
+
+The checks use temporary data and mocked services. [Example GitHub Actions workflow](docs/examples/offline-checks.yml) is provided for review. Snapshot-based resume verification and browser tests against a running production dashboard require local data and are excluded. The dashboard requires a local CSV and the recovery benchmark requires a private sample. See [operations](docs/operations.md) and [node latency experiments](docs/node-lab.md).
 
 ## Scope and limits
 

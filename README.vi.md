@@ -4,6 +4,32 @@
 
 Dự án dùng hai tiến trình Python để thu thập, chuẩn hóa và xuất sản phẩm ra JSON. V1 và V2 có nhóm luồng, giới hạn tốc độ và checkpoint SQLite riêng.
 
+## Kết quả thu thập
+
+[Báo cáo PDF](reports/report.pdf) · [Dashboard ngoại tuyến](reports/) · [Thử nghiệm 404](docs/recovery-404.md)
+
+| Trạng thái cuối | Số ID |
+| --- | ---: |
+| Lưu sản phẩm thành công | 334.956 |
+| HTTP 404 | 265.043 |
+| HTTP 500 | 1 |
+| Đã xử lý | 600.000 |
+
+Đã đối chiếu 336 file JSON với SQLite. Mở **reports/index.html** trên máy để xem biểu đồ và kiến trúc. Khoảng 230 giờ 56 phút dựa trên mốc sửa file. Chưa có đủ log để xác định chính xác thời gian toàn đợt. Phiên cuối xử lý 46.652 ID, trung bình 1,81 ID/giây.
+
+## Hiệu năng trên cùng mẫu 100 ID
+
+Đợt 600K dùng hai tiến trình Python trên một máy. Phiên cuối dùng tối đa ba luồng mỗi API và hạn mức chung 1 lượt/giây cho từng API. Phần [Docker và Redis](docs/distributed.md) là thí nghiệm riêng, không gửi yêu cầu thật.
+
+| Chế độ mô phỏng | Thời gian | ID/giây |
+| --- | ---: | ---: |
+| Tuần tự | 53,863 s | 1,857 |
+| Đa luồng | 53,197 s | 1,880 |
+| Đa tiến trình | 53,314 s | 1,876 |
+| Ba worker Docker và Redis | 53,230 s | 1,879 |
+
+Docker cần thêm 3,221 giây khởi động. Với 54 tác vụ trên hàng đợi dài hơn, giới hạn tốc độ buộc lượt đầu và cuối cách nhau ít nhất 53 giây. Mỗi cấu hình chỉ đo một lần. Xem thêm [thí nghiệm độ trễ](docs/node-lab.md).
+
 ## Chạy thử không cần API
 
 Trên Linux, chạy từ thư mục gốc của dự án. Môi trường gốc sử dụng Python 3.14.
@@ -33,3 +59,15 @@ Trong một lần chạy trên 600.000 ID, hệ thống đã ghi nhận sản ph
 CSV cần cột id dạng số nguyên. Chỉ chạy trên nguồn được phép truy cập và theo hạn mức của nguồn. Xem [lệnh chạy riêng](README.md#using-your-own-data) và [cách vận hành bằng systemd](docs/operations.md). Bộ cài quản lý dùng đường dẫn mẫu riêng. Không chạy nhiều writer trên cùng bộ dữ liệu.
 
 Dashboard hiển thị từng lượt gọi, tiến độ phiên, số sản phẩm chờ xuất và trạng thái từng job. Số tổng chỉ thay đổi sau khi commit. Bộ dữ liệu thật, checkpoint, nhật ký HTTP và webhook không có trong kho mã.
+
+## Kiểm tra bản cài đặt
+
+Sau khi cài Docker Compose và thư viện Python, chạy các lệnh sau từ thư mục dự án.
+
+```bash
+python -m pip install -r tests/requirements.txt
+python -m playwright install chromium
+bash scripts/check_offline.sh
+```
+
+Bộ kiểm thử dùng dữ liệu tạm và dịch vụ mô phỏng. [Mẫu GitHub Actions](docs/examples/offline-checks.yml) chưa kích hoạt. Dashboard vận hành cần CSV cục bộ. Mẫu ID phục hồi, dữ liệu gốc và thông tin xác thực không được đưa lên GitHub.
